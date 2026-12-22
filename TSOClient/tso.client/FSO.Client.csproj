@@ -416,6 +416,7 @@
     <Compile Include="UI\Panels\UILiveMode.cs" />
     <Compile Include="UI\Panels\UILoginDialog.cs" />
     <Compile Include="UI\Panels\UILoginProgress.cs" />
+    <Compile Include="UI\Panels\UIRegisterDialog.cs" />
     <Compile Include="UI\Panels\UILotControl.cs" />
     <Compile Include="UI\Panels\UIMessageWindow.cs" />
     <Compile Include="UI\Panels\UIMessageController.cs" />

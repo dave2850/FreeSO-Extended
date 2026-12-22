@@ -9,11 +9,13 @@ namespace FSO.Client.UI.Panels
     {
         private UITextEdit m_TxtAccName, m_TxtPass;
         private Action Login;
+        private Action Register;
 
-        public UILoginDialog(Action login)
+        public UILoginDialog(Action login, Action register)
             : base(UIDialogStyle.Standard, true)
         {
             this.Login = login;
+            this.Register = register;
             this.Caption = GameFacade.Strings.GetString("UIText", "209", "1");
 
             SetSize(350, 225);
@@ -42,10 +44,22 @@ namespace FSO.Client.UI.Panels
             m_TxtPass.OnShiftTabPress += new KeyPressDelegate(m_TxtPass_OnShiftTabPress);
             this.Add(m_TxtPass);
 
+            /** Register button **/
+            var registerBtn = new UIButton
+            {
+                X = 15,
+                Y = 170,
+                Width = 100,
+                ID = "RegisterButton",
+                Caption = GameFacade.Strings.GetString("f128", "1")
+            };
+            this.Add(registerBtn);
+            registerBtn.OnButtonClick += new ButtonClickDelegate(registerBtn_OnButtonClick);
+
             /** Login button **/
             var loginBtn = new UIButton
             {
-                X = 116,
+                X = 125,
                 Y = 170,
                 Width = 100,
                 ID = "LoginButton",
@@ -56,7 +70,7 @@ namespace FSO.Client.UI.Panels
 
             var exitBtn = new UIButton
             {
-                X = 226,
+                X = 235,
                 Y = 170,
                 Width = 100,
                 ID = "ExitButton",
@@ -156,6 +170,11 @@ namespace FSO.Client.UI.Panels
         {
             Login();
             //FSOFacade.Controller.ShowPersonSelection();
+        }
+
+        void registerBtn_OnButtonClick(UIElement button)
+        {
+            Register();
         }
 
         void exitBtn_OnButtonClick(UIElement button)

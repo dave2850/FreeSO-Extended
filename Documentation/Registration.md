@@ -8,6 +8,8 @@ This means that you can create a registration page, host it anywhere and it can 
 
 It is highly recommended to set up an SMTP server for the game server to send email verification for email and password reset. This prevents users from creating a ton of duplicate accounts (as easily) and allows users to reset their password via email if they forget it, which tends to happen more often than a password change where they remember the old one. It also means that you can use their email to send other messages, if you properly tell people that you'll do that via your Privacy Policy and have a way to opt out.
 
+The game client also has a Register button on its login screen, which submits to `POST userapi/registration` on the server the client logs in to. It only works if the server has SMTP disabled and no `regkey` configured, as the client can't complete email verification and shouldn't know the key. Otherwise, it tells users to register through your website.
+
 ## Endpoints
 
 All registration related requests come through the `RegistrationController` and `PasswordController` in `FSO.Server.Api.Core`, with `application/x-www-form-urlencoded` format for `POST` data and JSON response.

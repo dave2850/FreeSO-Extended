@@ -1,0 +1,26 @@
+﻿1 ^Register^
+2 ^Create an Account^
+3 ^Username:^
+4 ^Email Address:^
+5 ^Password:^
+6 ^Confirm Password:^
+7 ^Cancel^
+8 ^Account Created^
+9 ^Your account "%s" has been created! You can now log in with your new password.^
+
+10 ^Registration Failed^
+11 ^Please fill in every field.^
+12 ^The passwords you entered do not match.^
+13 ^Could not register with the server. It may be offline, or may not support registration from the game.^
+14 ^The server could not create your account. (%s)^
+
+20 ^Usernames must be at least 3 characters long.^
+21 ^Usernames cannot be longer than 24 characters.^
+22 ^Usernames can only contain letters, numbers and underscores, and cannot start with an underscore.^
+23 ^Please enter a password.^
+24 ^Please enter a valid email address.^
+25 ^This username is already taken. Please choose another.^
+26 ^An account was registered from your connection too recently. Please try again later.^
+27 ^You are banned from registering on this server.^
+28 ^This server requires you to confirm your email address, which cannot be done from the game. Please register through the server's website instead.^
+29 ^This server does not allow registration from the game. Please register through the server's website instead.^

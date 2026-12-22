@@ -9,6 +9,8 @@ namespace FSO.Server.Clients
 {
     public class ApiClient : AbstractHttpClient
     {
+        private const int REGISTER_TIMEOUT_MS = 30000;
+
         private RestClient client;
         public static string CDNUrl;
 
@@ -71,6 +73,39 @@ namespace FSO.Server.Clients
                 GameThread.NextUpdate(x =>
                 {
                     callback(ok);
+                });
+            });
+        }
+
+        /// <summary>
+        /// Registers a new account on the server. Only works for servers which don't require email confirmation.
+        /// </summary>
+        public void Register(string username, string email, string password, Action<ApiRegistrationResult> callback)
+        {
+            var client = Client();
+            var request = new RestRequest("userapi/registration", Method.POST);
+            request.Timeout = REGISTER_TIMEOUT_MS;
+            request.AddParameter("username", username);
+            request.AddParameter("email", email);
+            request.AddParameter("password", password);
+
+            client.ExecuteAsync(request, (resp, h) =>
+            {
+                ApiRegistrationResult result = null;
+                if (resp.StatusCode == System.Net.HttpStatusCode.OK)
+                {
+                    try
+                    {
+                        result = JsonConvert.DeserializeObject<ApiRegistrationResult>(resp.Content);
+                    }
+                    catch (JsonException)
+                    {
+                        //not a registration response. treat the same as being unable to connect.
+                    }
+                }
+                GameThread.NextUpdate(x =>
+                {
+                    callback(result ?? new ApiRegistrationResult());
                 });
             });
         }
