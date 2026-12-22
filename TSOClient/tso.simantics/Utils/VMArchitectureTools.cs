@@ -607,6 +607,7 @@ namespace FSO.SimAntics.Utils
             {
                 for (int x = Math.Max(bounds.X, rect.X); x < xEnd; x++)
                 {
+                    if (target.OutsideZone(x, y)) continue;
                     var wall = target.GetWall((short)x, (short)y, level);
                     if ((wall.Segments & AnyDiag) > 0) //diagonal floors are stored in walls
                     {
@@ -645,7 +646,7 @@ namespace FSO.SimAntics.Utils
         {
             var bounds = target.DisableClip ? new Rectangle(0, 0, target.Width, target.Height) : target.BuildableArea;
             bounds.X--; bounds.Y--; bounds.Width++; bounds.Height++;
-            if (!bounds.Contains(pos)) return 0;
+            if (!bounds.Contains(pos) || target.OutsideZone(pos.X, pos.Y)) return 0;
             var current = target.GetTerrainGrass((short)pos.X, (short)pos.Y);
             var n = (byte)Math.Max(0, Math.Min(255, current + mod));
             target.SetTerrainGrass((short)pos.X, (short)pos.Y, n);
@@ -759,6 +760,17 @@ namespace FSO.SimAntics.Utils
 
                     considered[a] = ht; //this can overwrite previous expectations
                     stack.Push(a);
+                }
+            }
+
+            //changing the height of a point affects all four tiles around it
+            foreach (var p in considered.Keys)
+            {
+                if (target.OutsideZone(p.X, p.Y) || target.OutsideZone(p.X - 1, p.Y)
+                    || target.OutsideZone(p.X, p.Y - 1) || target.OutsideZone(p.X - 1, p.Y - 1))
+                {
+                    target.LastFailReason = 4;
+                    return 0;
                 }
             }
 

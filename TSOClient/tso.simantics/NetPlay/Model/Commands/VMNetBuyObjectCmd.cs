@@ -88,6 +88,11 @@ namespace FSO.SimAntics.NetPlay.Model.Commands
             var group = vm.Context.CreateObjectInstance(GUID, LotTilePos.OUT_OF_WORLD, dir);
             if (group == null) return false;
             group.ChangePosition(new LotTilePos(x, y, level), dir, vm.Context, VMPlaceRequestFlags.UserPlacement);
+            if (!VMTSOZones.Allows(vm, ActorUID, group.BaseObject, VMTSOZonePermissions.Place))
+            {
+                group.Delete(vm.Context);
+                return false;
+            }
             group.ExecuteEntryPoint(11, vm.Context); //User Placement
             if (group.Objects.Count == 0) return false;
             if (group.BaseObject.Position == LotTilePos.OUT_OF_WORLD)
@@ -132,6 +137,8 @@ namespace FSO.SimAntics.NetPlay.Model.Commands
         {
             if (Verified) return true; //set internally when transaction succeeds. trust that the verification happened.
             value = 0; //do not trust value from net
+            //all of the object's tiles are checked when it is placed. this avoids taking money just to give it back.
+            if (!VMTSOZones.Allows(vm, ActorUID, new LotTilePos(x, y, level), VMTSOZonePermissions.Place)) return false;
             if (!vm.TS1)
             {
                 Mode = vm.PlatformState.Validator.GetPurchaseMode(Mode, caller, GUID, false);

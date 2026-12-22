@@ -1,5 +1,6 @@
 ﻿using FSO.LotView.Model;
 using FSO.SimAntics.Marshals;
+using FSO.SimAntics.Model.TSOPlatform;
 using Microsoft.Xna.Framework;
 
 namespace FSO.SimAntics.Utils
@@ -11,6 +12,7 @@ namespace FSO.SimAntics.Utils
     {
         private VMArchitectureMarshal Arch;
         private VMEntityMarshal[] Ents;
+        private VMTSOZones Zones;
 
         //variables for rotation transform
 
@@ -18,6 +20,7 @@ namespace FSO.SimAntics.Utils
         {
             Arch = marshal.Context.Architecture;
             Ents = marshal.Entities;
+            Zones = (marshal.PlatformState as VMTSOLotState)?.Zones;
         }
 
         private static Point[] XForward = new Point[]
@@ -69,6 +72,8 @@ namespace FSO.SimAntics.Utils
                 Arch.Walls[i] = newWalls;
                 Arch.Floors[i] = newFloors;
             }
+
+            Zones?.Rotate(newXDir, newYDir, offset);
 
             offset = new Point(Offset[notches].X * ((Arch.Width-1) * 16), Offset[notches].Y * ((Arch.Height-1) * 16));
 

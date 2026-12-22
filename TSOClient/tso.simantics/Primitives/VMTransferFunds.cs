@@ -371,7 +371,8 @@ namespace FSO.SimAntics.Primitives
         ExpenseSodaMachineRefill = 69,
         IncomePinballPlayers = 70,
         ExpensePinball = 71,
-        ExpenseFridgeRefill = 72
+        ExpenseFridgeRefill = 72,
+        ZoneRent = 73
     }
     
 

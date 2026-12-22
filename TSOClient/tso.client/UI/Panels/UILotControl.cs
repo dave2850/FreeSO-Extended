@@ -15,6 +15,7 @@ using FSO.LotView;
 using FSO.SimAntics;
 using FSO.LotView.Components;
 using FSO.Client.UI.Panels.LotControls;
+using FSO.Client.UI.Panels.Zones;
 using Microsoft.Xna.Framework.Input;
 using FSO.LotView.Model;
 using FSO.SimAntics.Primitives;
@@ -110,6 +111,8 @@ namespace FSO.Client.UI.Panels
         private int FirstPersonID = 0;
         private float FirstPersonSinceUpdate = 0f;
 
+        private UIZoneRentPrompt ZoneRent;
+
         public UICheatHandler Cheats;
         public UIAvatarDataServiceUpdater AvatarDS;
 
@@ -182,6 +185,7 @@ namespace FSO.Client.UI.Panels
             Cheats = new UICheatHandler(this);
             this.Add(Cheats);
             AvatarDS = new UIAvatarDataServiceUpdater(this);
+            ZoneRent = new UIZoneRentPrompt(this);
             EODs = new UIEODController(this);
             this.Add(DonatorDialog);
         }
@@ -516,6 +520,10 @@ namespace FSO.Client.UI.Panels
                             else if ((flags & VMGameObjectDisableFlags.PendingRoommateDeletion) > 0)
                                 ShowErrorTooltip(state, 16, true); //pending roommate deletion
                         }
+                        else if (obj == GotoObject && !VMTSOZones.Allows(vm, ActiveEntity.PersistID, obj, VMTSOZonePermissions.Walk))
+                            ShowErrorTooltip(state, GameFacade.Strings.GetString("f129", "71"), true);
+                        else if (obj != GotoObject && obj is VMGameObject && !VMTSOZones.Allows(vm, ActiveEntity.PersistID, obj, VMTSOZonePermissions.Use))
+                            ShowErrorTooltip(state, GameFacade.Strings.GetString("f129", "72"), true);
                         else
                         {
                             var menu = obj.GetPieMenu(vm, ActiveEntity, false, true);
@@ -550,13 +558,18 @@ namespace FSO.Client.UI.Panels
 
         private void ShowErrorTooltip(UpdateState state, uint id, bool playSound, params string[] args)
         {
+            ShowErrorTooltip(state, GameFacade.Strings.GetString("159", id.ToString(), args), playSound);
+        }
+
+        private void ShowErrorTooltip(UpdateState state, string text, bool playSound)
+        {
             if (playSound) HITVM.Get().PlaySoundEvent(UISounds.Error);
             state.UIState.TooltipProperties.Show = true;
             state.UIState.TooltipProperties.Color = Color.Black;
             state.UIState.TooltipProperties.Opacity = 1;
             state.UIState.TooltipProperties.Position = new Vector2(state.MouseState.X,
                 state.MouseState.Y);
-            state.UIState.Tooltip = GameFacade.Strings.GetString("159", id.ToString(), args);
+            state.UIState.Tooltip = text;
             state.UIState.TooltipProperties.UpdateDead = false;
             ShowTooltip = true;
             TipIsError = true;
@@ -927,6 +940,7 @@ namespace FSO.Client.UI.Panels
 
             Cheats.Update(state);
             AvatarDS.Update();
+            ZoneRent.Update();
             if (ActiveEntity == null || ActiveEntity.Dead || ActiveEntity.PersistID != SelectedSimID)
             {
                 ActiveEntity = vm.Entities.FirstOrDefault(x => x is VMAvatar && x.PersistID == SelectedSimID); //try and hook onto a sim if we have none selected.

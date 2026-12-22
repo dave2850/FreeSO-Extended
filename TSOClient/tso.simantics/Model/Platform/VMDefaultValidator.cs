@@ -52,7 +52,7 @@ namespace FSO.SimAntics.Model.Platform
 
         public override bool CanMoveObject(VMAvatar ava, VMEntity obj)
         {
-            return ava.AvatarState.Permissions >= VMTSOAvatarPermissions.Roommate;
+            return ava.AvatarState.Permissions >= VMTSOAvatarPermissions.Roommate && VMTSOZones.AllowsRemoval(vm, ava.PersistID, obj);
         }
 
         public override bool CanSendbackObject(VMAvatar ava, VMGameObject obj)
@@ -77,6 +77,7 @@ namespace FSO.SimAntics.Model.Platform
                 else if (obj.PersistID != 0 && ava.PersistID != (obj.TSOState as VMTSOObjectState).OwnerID && ava.AvatarState.Permissions != VMTSOAvatarPermissions.Admin)
                     desired = DeleteMode.Sendback;
             }
+            if (desired != DeleteMode.Disallowed && !VMTSOZones.AllowsRemoval(vm, ava.PersistID, obj)) desired = DeleteMode.Disallowed;
             return desired;
         }
 

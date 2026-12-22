@@ -91,8 +91,31 @@ namespace FSO.SimAntics.Engine.TSOTransaction
             }
         }
 
+        public void ChargeZoneRent(VM vm, VMZoneRentCharge charge, VMAsyncZoneRentCallback callback)
+        {
+            var now = VMZoneRentCollector.GetTime();
+            if (charge.PaidUntil > now)
+            {
+                callback(VMZoneRentResult.AlreadyPaid, charge.PaidUntil);
+            }
+            else if (vm.GetAvatarByPersist(charge.TenantID) == null || vm.GetAvatarByPersist(charge.OwnerID) == null)
+            {
+                //without a database, we can only move money between sims who are here.
+                callback(VMZoneRentResult.Error, 0);
+            }
+            else
+            {
+                PerformTransaction(vm, false, charge.TenantID, charge.OwnerID, charge.Rent, (short)VMTransferFundsExpenseType.ZoneRent,
+                    (success, amount, uid1, budget1, uid2, budget2) =>
+                    {
+                        callback(success ? VMZoneRentResult.Charged : VMZoneRentResult.CannotPay, now + charge.PeriodSeconds);
+                    });
+            }
+        }
+
         public void Tick(VM vm)
         {
+            vm.TSOState?.ZoneRent.Tick(vm);
             lock (ArchBuffer)
             {
                 while (!WaitingOnArch && ArchBuffer.Count > 0)

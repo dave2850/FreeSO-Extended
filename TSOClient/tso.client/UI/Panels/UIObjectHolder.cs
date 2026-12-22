@@ -133,6 +133,8 @@ namespace FSO.Client.UI.Panels
                     dir = (Direction)((((int)dir << 6) & 255) | ((int)dir >> 2));
                 }
                 if (Holding.Dir != dir) Holding.Dir = dir;
+                if (status == VMPlacementError.Success && !VMTSOZones.Allows(vm, vm.MyUID, Holding.Group.BaseObject, VMTSOZonePermissions.Place))
+                    status = VMPlacementError.ZoneRestricted;
             }
 
             if (status != VMPlacementError.Success) 
@@ -523,9 +525,7 @@ namespace FSO.Client.UI.Panels
                             state.UIState.TooltipProperties.Opacity = 1;
                             state.UIState.TooltipProperties.Position = new Vector2(MouseDownX,
                                 MouseDownY);
-                            state.UIState.Tooltip = GameFacade.Strings.GetString("137", "kPErr" + Holding.CanPlace.ToString()
-                                + ((Holding.CanPlace == VMPlacementError.CannotPlaceComputerOnEndTable) ? "," : ""));
-                            // comma added to curcumvent problem with language file. We should probably just index these with numbers?
+                            state.UIState.Tooltip = GetErrorText(Holding.CanPlace);
                             state.UIState.TooltipProperties.UpdateDead = false;
                             ShowTooltip = true;
                             HITVM.Get().PlaySoundEvent(UISounds.Error);
@@ -566,6 +566,9 @@ namespace FSO.Client.UI.Panels
                     var allowMove = vm.PlatformState.Validator.CanMoveObject((VMAvatar)ParentControl.ActiveEntity, objGroup.BaseObject);
                     var success = (Roommate || objGroup.SalePrice > -1)?objGroup.BaseObject.IsUserMovable(vm.Context, false): VMPlacementError.ObjectNotOwnedByYou;
                     if (GameFacade.EnableMod) success = VMPlacementError.Success;
+                    //objects for sale have to be picked up to buy them
+                    if (success == VMPlacementError.Success && objGroup.SalePrice < 0 && !VMTSOZones.AllowsRemoval(vm, vm.MyUID, objGroup.BaseObject))
+                        success = VMPlacementError.ZoneRestricted;
                     //if (objBasePos.Level != World.State.Level) success = VMPlacementError.CantEffectFirstLevelFromSecondLevel;
                     if (success == VMPlacementError.Success)
                     {
@@ -600,6 +603,14 @@ namespace FSO.Client.UI.Panels
             MouseWasDown = MouseIsDown;
         }
 
+        public static string GetErrorText(VMPlacementError error)
+        {
+            if (error == VMPlacementError.ZoneRestricted) return GameFacade.Strings.GetString("f129", "73");
+            // comma added to curcumvent problem with language file. We should probably just index these with numbers?
+            return GameFacade.Strings.GetString("137", "kPErr" + error.ToString()
+                + ((error == VMPlacementError.CannotPlaceComputerOnEndTable) ? "," : ""));
+        }
+
         private void ShowErrorAtMouse(UpdateState state, VMPlacementError error)
         {
             state.UIState.TooltipProperties.Show = true;
@@ -607,7 +618,7 @@ namespace FSO.Client.UI.Panels
             state.UIState.TooltipProperties.Opacity = 1;
             state.UIState.TooltipProperties.Position = new Vector2(MouseDownX,
                 MouseDownY);
-            state.UIState.Tooltip = GameFacade.Strings.GetString("137", "kPErr" + error.ToString());
+            state.UIState.Tooltip = GetErrorText(error);
             state.UIState.TooltipProperties.UpdateDead = false;
             ShowTooltip = true;
             HITVM.Get().PlaySoundEvent(UISounds.Error);

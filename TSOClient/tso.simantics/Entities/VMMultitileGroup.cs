@@ -156,6 +156,47 @@ namespace FSO.SimAntics.Entities
             }
         }
 
+        /// <summary>
+        /// Finds where each object in the group would be if the group was moved, without moving it.
+        /// </summary>
+        public LotTilePos[] GetTargetPositions(LotTilePos pos, Direction direction)
+        {
+            var result = new LotTilePos[Objects.Count];
+            if (Objects.Count == 0) return result;
+
+            var rotMat = GetRotationMatrix(direction);
+            var bOff = Offsets[Objects.IndexOf(BaseObject)];
+            var leadOff = new Vector3(bOff.x, bOff.y, 0);
+            for (int i = 0; i < result.Length; i++)
+            {
+                result[i] = GetTargetPosition(i, pos, leadOff, rotMat);
+            }
+            return result;
+        }
+
+        private LotTilePos GetTargetPosition(int index, LotTilePos pos, Vector3 leadOff, Matrix rotMat)
+        {
+            var off = Vector3.Transform(new Vector3(Offsets[index].x, Offsets[index].y, 0) - leadOff, rotMat);
+            return new LotTilePos((short)Math.Round(pos.x + off.X), (short)Math.Round(pos.y + off.Y), (sbyte)(pos.Level + Offsets[index].Level));
+        }
+
+        private static Matrix GetRotationMatrix(Direction direction)
+        {
+            int dir = 0;
+            switch (direction)
+            {
+                case Direction.NORTH:
+                    dir = 0; break;
+                case Direction.EAST:
+                    dir = 2; break;
+                case Direction.SOUTH:
+                    dir = 4; break;
+                case Direction.WEST:
+                    dir = 6; break;
+            }
+            return Matrix.CreateRotationZ((float)(dir * Math.PI / 4.0));
+        }
+
         public VMPlacementResult ChangePosition(LotTilePos pos, Direction direction, VMContext context, VMPlaceRequestFlags flags)
         {
             if (pos.Level > context.Architecture.Stories) return new VMPlacementResult(VMPlacementError.NotAllowedOnFloor);
@@ -172,20 +213,7 @@ namespace FSO.SimAntics.Entities
                 OldSlotNum[i] = Objects[i].ContainerSlot;
             }
 
-            int Dir = 0;
-            switch (direction)
-            {
-                case Direction.NORTH:
-                    Dir = 0; break;
-                case Direction.EAST:
-                    Dir = 2; break;
-                case Direction.SOUTH:
-                    Dir = 4; break;
-                case Direction.WEST:
-                    Dir = 6; break;
-            }
-
-            Matrix rotMat = Matrix.CreateRotationZ((float)(Dir * Math.PI / 4.0));
+            Matrix rotMat = GetRotationMatrix(direction);
             VMPlacementResult[] places = new VMPlacementResult[count];
 
             var bOff = Offsets[Objects.IndexOf(BaseObject)];
@@ -201,7 +229,7 @@ namespace FSO.SimAntics.Entities
                     off = Vector3.Transform(off-leadOff, rotMat);
                     offTotal += off;
 
-                    var offPos = new LotTilePos((short)Math.Round(pos.x + off.X), (short)Math.Round(pos.y + off.Y), (sbyte)(pos.Level + Offsets[i].Level));
+                    var offPos = GetTargetPosition(i, pos, leadOff, rotMat);
                     Targets[i] = offPos;
                     var roomChange = context.GetRoomAt(offPos) != context.GetObjectRoom(sub) || OldContainers[i] != null || sub.Portal;
                     RoomChange[i] = roomChange;

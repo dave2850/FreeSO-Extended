@@ -159,8 +159,12 @@
         TooManyObjectsOnTheLot = 49,
         //^Property object limit exceeded^
 
-        CantPlaceOnForSaleObject = 50
+        CantPlaceOnForSaleObject = 50,
         //^Can't place on for-sale object^
+
+        // NOTE: The strings for FreeSO's own errors are elsewhere - see UIObjectHolder.GetErrorText
+
+        ZoneRestricted = 1000
 
     }
 }

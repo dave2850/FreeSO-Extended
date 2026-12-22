@@ -18,6 +18,7 @@ using FSO.Client.Controllers.Panels;
 using FSO.Client.Controllers;
 using FSO.Common.DataService.Model;
 using FSO.Client.UI.Screens;
+using FSO.Client.UI.Panels.Zones;
 
 namespace FSO.Client.UI.Panels
 {
@@ -39,6 +40,8 @@ namespace FSO.Client.UI.Panels
         public UIButton LotResizeButton { get; set; }
 
         private Dictionary<UIButton, int> BtnToMode;
+
+        private UIButton ZoneButton;
 
         private UIContainer Panel;
         private int CurrentPanel;
@@ -63,6 +66,16 @@ namespace FSO.Client.UI.Panels
             Divider.Texture = DividerImage;
             this.Add(Divider);
 
+            //bills aren't used in FreeSO, so the zone tool takes their place.
+            var zoneTexture = Content.Content.Get().CustomUI.Get("house_zonebtn.png").Get(GameFacade.GraphicsDevice);
+            ZoneButton = new UIButton(zoneTexture)
+            {
+                Position = BillsButton.Position + ((BillsButton.Size - new Vector2(zoneTexture.Width / 4, zoneTexture.Height)) / 2).ToPoint().ToVector2(),
+                Tooltip = GameFacade.Strings.GetString("f129", "70")
+            };
+            Remove(BillsButton);
+            Add(ZoneButton);
+
             BtnToMode = new Dictionary<UIButton, int>()
             {
                 { HouseInfoButton, 0 },
@@ -71,12 +84,11 @@ namespace FSO.Client.UI.Panels
                 { LogButton, 3 },
                 { AdmitBanButton, 4 },
                 { EnvironmentButton, 5 },
-                { BillsButton, 6 },
+                { ZoneButton, 6 },
                 { LotResizeButton, 7 }
             };
 
             StatisticsButton.Disabled = true;
-            BillsButton.Disabled = true;
             LogButton.Disabled = true;
 
             foreach (var btn in BtnToMode.Keys)
@@ -136,6 +148,14 @@ namespace FSO.Client.UI.Panels
                         Panel.X = 232;
                         Panel.Y = 0;
                         break;
+                    case 6:
+                        Panel = new UIZoneDialog(LotControl, () =>
+                        {
+                            ZoneButton.Selected = false;
+                            CurrentPanel = -1;
+                            Panel = null;
+                        });
+                        break;
                     case 7:
                         Panel = new UIBuildableAreaPanel(LotControl);
                         break;
@@ -148,6 +168,8 @@ namespace FSO.Client.UI.Panels
                     if (Panel is UIDialog)
                     {
                         UIScreen.GlobalShowDialog(Panel, false);
+                        //keep the middle of the property visible for painting.
+                        if (Panel is UIZoneDialog) Panel.Position = new Vector2(UIScreen.Current.ScreenWidth - (UIZoneDialog.DIALOG_WIDTH + 10), 40);
                     }
                     else
                     {
@@ -171,6 +193,12 @@ namespace FSO.Client.UI.Panels
         {
             if (Panel is UIBuildableAreaPanel)
                 ((UIBuildableAreaPanel)Panel)?.Dispose();
+            if (Panel is UIZoneDialog)
+            {
+                ((UIZoneDialog)Panel).Dispose();
+                UIScreen.RemoveDialog(Panel);
+                Panel = null;
+            }
             base.Removed();
         }
     }

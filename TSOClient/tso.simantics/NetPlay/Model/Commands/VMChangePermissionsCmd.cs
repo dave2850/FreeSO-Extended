@@ -33,6 +33,7 @@ namespace FSO.SimAntics.NetPlay.Model.Commands
                 }
                 roomieChange = ChangeUserLevel(vm, TargetUID, Level);
                 if (ownerSwitch) roomieChange = true;
+                vm.TSOState.Zones.PruneTenants(vm.TSOState.Roommates, vm.TSOState.OwnerID);
             }
 
             //mark objects not owned by roommates for inventory transfer

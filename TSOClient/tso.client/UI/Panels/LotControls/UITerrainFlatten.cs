@@ -177,6 +177,8 @@ namespace FSO.Client.UI.Panels.LotControls
                             ShowErrorAtMouse(state, VMPlacementError.CantPlaceOnSlope, state.MouseState.Position);
                         else if (failed == 2)
                             ShowErrorAtMouse(state, VMPlacementError.LocationOutOfBounds, state.MouseState.Position);
+                        else if (failed == 4)
+                            ShowErrorAtMouse(state, VMPlacementError.ZoneRestricted, state.MouseState.Position);
                         else
                             ShowErrorAtMouse(state, VMPlacementError.LocationOutOfBounds, state.MouseState.Position);
                         vm.Context.Architecture.SignalTerrainRedraw();
@@ -212,7 +214,7 @@ namespace FSO.Client.UI.Panels.LotControls
             state.UIState.TooltipProperties.Color = Color.Black;
             state.UIState.TooltipProperties.Opacity = 1;
             state.UIState.TooltipProperties.Position = pos.ToVector2();
-            state.UIState.Tooltip = GameFacade.Strings.GetString("137", "kPErr" + error.ToString());
+            state.UIState.Tooltip = UIObjectHolder.GetErrorText(error);
             state.UIState.TooltipProperties.UpdateDead = false;
             HITVM.Get().PlaySoundEvent(UISounds.Error);
         }

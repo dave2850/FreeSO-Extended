@@ -32,6 +32,7 @@ namespace FSO.Server.Servers.Tasks.Domain
 
                 var days = (DateTime.UtcNow - new DateTime(1970, 1, 1)).TotalDays;
                 db.Transactions.Purge((int)days - 30);
+                db.ZoneRent.Purge(retentionPeriod);
             }
         }
 

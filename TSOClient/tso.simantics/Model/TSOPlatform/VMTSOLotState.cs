@@ -1,4 +1,5 @@
-﻿using FSO.SimAntics.NetPlay.Model;
+﻿using FSO.SimAntics.Engine.TSOTransaction;
+using FSO.SimAntics.NetPlay.Model;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -10,6 +11,7 @@ namespace FSO.SimAntics.Model.TSOPlatform
     public class VMTSOLotState : VMAbstractLotState
     {
         //ephemeral state
+        public VMZoneRentCollector ZoneRent = new VMZoneRentCollector();
         public IVMAvatarNameCache Names = new VMBasicAvatarNameCache();
 
         //permanent state
@@ -30,6 +32,7 @@ namespace FSO.SimAntics.Model.TSOPlatform
         public byte SkillMode;
         public List<VMTSOChatChannel> ChatChannels = new List<VMTSOChatChannel>();
         public uint NhoodID;
+        public VMTSOZones Zones = new VMTSOZones();
 
         public bool CommunityLot
         {
@@ -96,6 +99,11 @@ namespace FSO.SimAntics.Model.TSOPlatform
             {
                 NhoodID = reader.ReadUInt32();
             }
+            Zones = new VMTSOZones();
+            if (Version > 38)
+            {
+                Zones.Deserialize(reader);
+            }
         }
 
         public override void SerializeInto(BinaryWriter writer)
@@ -122,6 +130,7 @@ namespace FSO.SimAntics.Model.TSOPlatform
                 channel.SerializeInto(writer);
             }
             writer.Write(NhoodID);
+            Zones.SerializeInto(writer);
         }
 
         public override bool CanPlaceNewUserObject(VM vm)

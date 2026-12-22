@@ -29,6 +29,7 @@ using FSO.Server.Database.DA.Elections;
 using FSO.Server.Database.DA.Bulletin;
 using FSO.Server.Database.DA.Updates;
 using FSO.Server.Database.DA.GlobalCooldowns;
+using FSO.Server.Database.DA.ZoneRent;
 
 namespace FSO.Server.Database.DA
 {
@@ -420,6 +421,19 @@ namespace FSO.Server.Database.DA
                     _Cooldowns = new SqlGlobalCooldowns(Context);
                 }
                 return _Cooldowns;
+            }
+        }
+
+        private IZoneRent _ZoneRent;
+        public IZoneRent ZoneRent
+        {
+            get
+            {
+                if (_ZoneRent == null)
+                {
+                    _ZoneRent = new SqlZoneRent(Context);
+                }
+                return _ZoneRent;
             }
         }
 

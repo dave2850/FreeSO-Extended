@@ -54,6 +54,13 @@ namespace FSO.SimAntics.Engine.TSOTransaction
         void GetObjectGlobalCooldown(VM vm, uint objectGUID, uint avatarID, uint userID, TimeSpan cooldownLength, bool considerAccount, bool considerCategory, VMAsyncGetObjectCooldownCallback callback);
         void GetAccountIDFromAvatar(uint avatarID, VMAsyncAccountUserIDFromAvatarCallback callback);
 
+        //FSO Property Zones
+        /// <summary>
+        /// Moves one payment from the tenant to the owner and extends the tenant's paid time, unless they still have time left.
+        /// The callback can run on any thread.
+        /// </summary>
+        void ChargeZoneRent(VM vm, VMZoneRentCharge charge, VMAsyncZoneRentCallback callback);
+
         void Tick(VM vm);
         void FindLotAndValue(VM vm, uint persistID, List<uint> untradableGUIDs, VMAsyncFindLotCallback p);
     }
@@ -81,6 +88,8 @@ namespace FSO.SimAntics.Engine.TSOTransaction
 
     public delegate void VMAsyncGetObjectCooldownCallback(bool? cooldownPassed, DateTime cooldownBegin);
     public delegate void VMAsyncAccountUserIDFromAvatarCallback(uint userID);
+
+    public delegate void VMAsyncZoneRentCallback(VMZoneRentResult result, uint paidUntil);
 
     public delegate void VMAsyncTokenCallback(bool success, List<int> results);
 

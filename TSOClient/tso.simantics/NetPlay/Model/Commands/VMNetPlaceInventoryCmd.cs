@@ -116,6 +116,7 @@ namespace FSO.SimAntics.NetPlay.Model.Commands
             {
                 CreatedGroup = state.CreateInstance(vm, false);
                 CreatedGroup.ChangePosition(new LotTilePos(x, y, level), dir, vm.Context, VMPlaceRequestFlags.UserPlacement);
+                if (!VMTSOZones.Allows(vm, ActorUID, CreatedGroup.BaseObject, VMTSOZonePermissions.Place)) return false;
 
                 CreatedGroup.ExecuteEntryPoint(11, vm.Context); //User Placement
                 if (CreatedGroup.Objects.Count == 0) return false;
@@ -129,6 +130,7 @@ namespace FSO.SimAntics.NetPlay.Model.Commands
                 CreatedGroup = vm.Context.CreateObjectInstance(Info.GUID, LotTilePos.OUT_OF_WORLD, dir);
                 if (CreatedGroup == null) return false;
                 CreatedGroup.ChangePosition(new LotTilePos(x, y, level), dir, vm.Context, VMPlaceRequestFlags.UserPlacement);
+                if (!VMTSOZones.Allows(vm, ActorUID, CreatedGroup.BaseObject, VMTSOZonePermissions.Place)) return false;
 
                 CreatedGroup.ExecuteEntryPoint(11, vm.Context); //User Placement
                 if (CreatedGroup.Objects.Count == 0) return false;
@@ -197,6 +199,7 @@ namespace FSO.SimAntics.NetPlay.Model.Commands
             if (Mode == PurchaseMode.Disallowed ||
                 !vm.TSOState.CanPlaceNewUserObject(vm))
                 return false;
+            if (!VMTSOZones.Allows(vm, ActorUID, new LotTilePos(x, y, level), VMTSOZonePermissions.Place)) return false;
 
             vm.GlobalLink.RetrieveFromInventory(vm, ObjectPID, caller.PersistID, true, (info) =>
             {

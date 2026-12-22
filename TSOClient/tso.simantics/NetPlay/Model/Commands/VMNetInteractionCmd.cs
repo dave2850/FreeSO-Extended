@@ -1,4 +1,5 @@
 ﻿using FSO.SimAntics.Engine;
+using FSO.SimAntics.Model.TSOPlatform;
 using System.IO;
 using System.Linq;
 
@@ -44,6 +45,7 @@ namespace FSO.SimAntics.NetPlay.Model.Commands
             if (callee == null) return false;
             if (callee is VMGameObject && ((VMGameObject)callee).Disabled > 0) return false;
             if ((caller.Thread?.Queue?.Count ?? 0) >= VMThread.MAX_USER_ACTIONS) return false;
+            if (callee is VMGameObject && !VMTSOZones.Allows(vm, caller.PersistID, callee, VMTSOZonePermissions.Use)) return false;
 
             var oldInUse = callee.GetFlag(VMEntityFlags.Occupied);
             callee.SetFlag(VMEntityFlags.Occupied, false); //ignore this for now - it only matters when we're running the interaction

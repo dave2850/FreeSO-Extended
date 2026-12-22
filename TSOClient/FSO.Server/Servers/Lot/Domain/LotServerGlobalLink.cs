@@ -259,8 +259,64 @@ namespace FSO.Server.Servers.Lot.Domain
             });
         }
 
+        public void ChargeZoneRent(VM vm, VMZoneRentCharge charge, VMAsyncZoneRentCallback callback)
+        {
+            var lotID = Context.DbId;
+            Host.InBackground(() =>
+            {
+                var result = VMZoneRentResult.Error;
+                uint paidUntil = 0;
+                try
+                {
+                    using (var db = DAFactory.Get())
+                    {
+                        result = ChargeZoneRent(db, vm, lotID, charge, out paidUntil);
+                    }
+                }
+                catch (Exception e)
+                {
+                    LOG.Error(e, "Failed to charge rent for zone " + charge.ZoneUID + " on lot " + lotID + " to avatar " + charge.TenantID);
+                    result = VMZoneRentResult.Error;
+                }
+                callback(result, paidUntil);
+            });
+        }
+
+        private VMZoneRentResult ChargeZoneRent(IDA db, VM vm, int lotID, VMZoneRentCharge charge, out uint paidUntil)
+        {
+            var now = VMZoneRentCollector.GetTime();
+
+            //the property's saved state and the database can each be missing payments that the other knows about.
+            db.ZoneRent.EnsureExists(lotID, charge.ZoneUID, charge.TenantID);
+            var lastPaidUntil = db.ZoneRent.GetPaidUntil(lotID, charge.ZoneUID, charge.TenantID);
+            paidUntil = Math.Max(lastPaidUntil, charge.PaidUntil);
+            if (paidUntil > now) return VMZoneRentResult.AlreadyPaid;
+
+            var newPaidUntil = now + charge.PeriodSeconds;
+            var transaction = db.Avatars.Transaction(charge.TenantID, charge.OwnerID, charge.Rent, (short)VMTransferFundsExpenseType.ZoneRent,
+                () => db.ZoneRent.UpdatePaidUntil(lotID, charge.ZoneUID, charge.TenantID, lastPaidUntil, newPaidUntil));
+            if (transaction == null) return VMZoneRentResult.Error;
+            if (!transaction.success)
+                return (transaction.source_budget < charge.Rent) ? VMZoneRentResult.CannotPay : VMZoneRentResult.Error;
+
+            //show the new budgets if the sims are here.
+            vm.SendCommand(new VMNetAsyncResponseCmd(0, new VMTransferFundsState
+            {
+                Responded = true,
+                Success = true,
+                TransferAmount = transaction.amount,
+                UID1 = charge.TenantID,
+                Budget1 = (uint)transaction.source_budget,
+                UID2 = charge.OwnerID,
+                Budget2 = (uint)transaction.dest_budget
+            }));
+            paidUntil = newPaidUntil;
+            return VMZoneRentResult.Charged;
+        }
+
         public void Tick(VM vm)
         {
+            vm.TSOState.ZoneRent.Tick(vm);
             lock (ArchBuffer)
             {
                 while (!WaitingOnArch && ArchBuffer.Count > 0)

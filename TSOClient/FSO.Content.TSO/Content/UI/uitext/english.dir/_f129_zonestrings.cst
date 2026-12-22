@@ -1,0 +1,78 @@
+﻿1 ^Property Zones^
+2 ^Zones^
+3 ^New Zone^
+4 ^Delete Zone^
+5 ^Zone %s^
+6 ^Delete the zone "%s"? Everyone assigned to it will stop renting it, and won't get back rent that they already paid.^
+7 ^Can't Save Zone^
+8 ^Please give the zone a name.^
+9 ^Rent must be a whole number from $0 to $%s.^
+
+10 ^Name:^
+11 ^Rent: $^
+12 ^each week^
+13 ^each day^
+14 ^How often rent is paid. If you raise the rent or change this, roommates must agree again before their next payment.^
+15 ^Save^
+16 ^Add Tiles^
+17 ^Remove Tiles^
+18 ^Drag over the property to add tiles to this zone, on every floor. Hold Ctrl to remove them instead.^
+19 ^Drag over the property to remove tiles from this zone. Hold Ctrl to add them instead.^
+
+20 ^Who can do what:^
+21 ^Assigned^
+22 ^Everyone Else^
+23 ^Go Here^
+24 ^Use objects^
+25 ^Place objects^
+26 ^Build^
+27 ^Choose "Go Here" on these tiles. Sims can always walk through on their way to somewhere else.^
+28 ^Use objects that are on these tiles.^
+29 ^Buy, place, move, upgrade and send back objects. Roommates can always take back their own objects.^
+30 ^Change walls, floors and terrain. Only works for roommates who can already build on this property.^
+31 ^Assigned roommates:^
+32 ^Zones let you set aside parts of your property for roommates, choose what everyone can do there, and charge rent.
+
+Click New Zone to begin.^
+33 ^This property has no zones.^
+34 ^Zones can't be used on community lots.^
+35 ^%s tiles^
+36 ^Must agree^
+37 ^Paid^
+38 ^Overdue^
+
+40 ^%s each day^
+41 ^%s each week^
+42 ^Leave Zone^
+43 ^Rent Zone^
+44 ^Stop Renting^
+45 ^Stop renting "%s"? You won't get back rent that you already paid.^
+46 ^Leave the zone "%s"?^
+47 ^Remove Roommate^
+48 ^%s has paid rent for "%s". Remove them anyway? Their rent is not given back, but they can use the time that is left if you assign them again.^
+
+50 ^Zone For Rent^
+51 ^The property owner has offered you the zone "%s" for %s.
+
+You pay now, and then automatically while the property is open. You can stop at any time with the zone tool in House Mode.
+
+Do you want to rent it?^
+52 ^You don't have enough money to rent this zone.^
+53 ^Rent Changed^
+54 ^The rent for the zone "%s" is now %s.
+
+You pay the new rent when the time that you already paid for ends. If you don't agree, you will stop renting the zone then.
+
+Do you agree to the new rent?^
+55 ^You are assigned to this zone. There is no rent.^
+56 ^You rent this zone. Your next payment is on %s.^
+57 ^Your rent is overdue. You will be charged when you have enough money.^
+58 ^You have paid until %s. The rent has changed, so you must agree to it to stay.^
+59 ^You can rent this zone for %s.^
+60 ^Rent Overdue^
+61 ^You couldn't afford the rent of %s for the zone "%s". Until it is paid, you only have the same permissions there as everyone else. You will be charged automatically when you have enough money.^
+
+70 ^Zone Tool: set aside areas for roommates and charge rent^
+71 ^The property owner doesn't let you go there.^
+72 ^The property owner doesn't let you use objects in that zone.^
+73 ^The property owner doesn't let you change this zone.^

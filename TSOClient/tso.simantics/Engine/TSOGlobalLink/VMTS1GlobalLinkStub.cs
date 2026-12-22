@@ -130,6 +130,11 @@ namespace FSO.SimAntics.Engine.TSOTransaction
             }
         }
 
+        public void ChargeZoneRent(VM vm, VMZoneRentCharge charge, VMAsyncZoneRentCallback callback)
+        {
+            callback(VMZoneRentResult.Error, 0); //no zones in ts1
+        }
+
         public void Tick(VM vm)
         {
             lock (ArchBuffer)

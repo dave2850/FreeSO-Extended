@@ -134,6 +134,7 @@
     <Compile Include="Engine\TSOGlobalLink\Model\VMGLOutfit.cs" />
     <Compile Include="Engine\TSOGlobalLink\VMTS1GlobalLinkStub.cs" />
     <Compile Include="Engine\TSOGlobalLink\VMTSOGlobalLinkStub.cs" />
+    <Compile Include="Engine\TSOGlobalLink\VMZoneRentCollector.cs" />
     <Compile Include="Engine\TSOGlobalLink\VMTSOStandaloneDatabase.cs" />
     <Compile Include="Engine\VMDialogHandler.cs" />
     <Compile Include="Engine\VMActionCallback.cs" />
@@ -198,6 +199,7 @@
     <Compile Include="Model\TSOPlatform\VMTSOAvatarState.cs" />
     <Compile Include="Model\TSOPlatform\VMTSOEntityState.cs" />
     <Compile Include="Model\TSOPlatform\VMTSOJobUI.cs" />
+    <Compile Include="Model\TSOPlatform\VMTSOZones.cs" />
     <Compile Include="Model\VMBuildableAreaInfo.cs" />
     <Compile Include="Model\VMInventoryItem.cs" />
     <Compile Include="Model\TSOPlatform\VMTSOJobInfo.cs" />
@@ -329,6 +331,9 @@
     <Compile Include="NetPlay\Model\Commands\VMNetUpdateInventoryCmd.cs" />
     <Compile Include="NetPlay\Model\Commands\VMNetUpdatePersistStateCmd.cs" />
     <Compile Include="NetPlay\Model\Commands\VMNetUpgradeCmd.cs" />
+    <Compile Include="NetPlay\Model\Commands\VMNetZoneEditCmd.cs" />
+    <Compile Include="NetPlay\Model\Commands\VMNetZoneRentCmd.cs" />
+    <Compile Include="NetPlay\Model\Commands\VMNetZoneRentStateCmd.cs" />
     <Compile Include="NetPlay\Model\Commands\VMRequestResyncCmd.cs" />
     <Compile Include="NetPlay\Model\Commands\VMStateSyncCmd.cs" />
     <Compile Include="NetPlay\Model\VMChatEvent.cs" />

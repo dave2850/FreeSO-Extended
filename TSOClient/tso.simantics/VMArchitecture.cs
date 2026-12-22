@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using FSO.LotView.Model;
 using FSO.SimAntics.Model;
+using FSO.SimAntics.Model.TSOPlatform;
 using FSO.SimAntics.Utils;
 using FSO.SimAntics.Marshals;
 using FSO.SimAntics.NetPlay.Model;
@@ -20,6 +21,7 @@ namespace FSO.SimAntics
 
         public int LastTestCost;
         public int LastFailReason = 0;
+        private uint ZoneCaller; //persist ID of the sim whose command is running. 0 otherwise.
 
         public bool DisableClip;
         public Rectangle BuildableArea;
@@ -493,10 +495,13 @@ namespace FSO.SimAntics
             for (var i=0; i<commands.Count; i++)
             {
                 var com = commands[i];
+                ZoneCaller = 0;
                 var avaEnt = Context.VM.Entities.FirstOrDefault(x => x.PersistID == com.CallerUID);
                 if ((avaEnt == null || avaEnt is VMGameObject) && !transient && !Context.VM.TS1) return 0; //we need an avatar to run a command from net
                 var avatar = (transient)? null : (VMAvatar)avaEnt;
                 lastAvatar = avatar;
+                //previews are always for the local player
+                ZoneCaller = (transient) ? Context.VM.MyUID : com.CallerUID;
                 var styleInd = -1;
                 var walls = Content.Content.Get().WorldWalls;
                 walls.WallStyleToIndex.TryGetValue(com.style, out styleInd);
@@ -635,6 +640,7 @@ namespace FSO.SimAntics
                         break;
                 }
             }
+            ZoneCaller = 0;
             if (lastAvatar != null && pdCount > 0)
                 Context.VM.SignalChatEvent(new VMChatEvent(lastAvatar, VMChatEventType.Arch,
                 lastAvatar.Name,
@@ -890,8 +896,18 @@ namespace FSO.SimAntics
             return Floors[level-1][offset];
         }
 
+        /// <summary>
+        /// True if the sim whose command is running cannot build on this tile, because of the property's zones.
+        /// </summary>
+        public bool OutsideZone(int tileX, int tileY)
+        {
+            return !VMTSOZones.Allows(Context.VM, ZoneCaller, tileX, tileY, VMTSOZonePermissions.Build);
+        }
+
         public bool OutsideClip(short tileX, short tileY, sbyte level)
         {
+            if (OutsideZone(tileX, tileY)) return true;
+
             var fine = FineBuildableArea;
             if (fine != null)
             {

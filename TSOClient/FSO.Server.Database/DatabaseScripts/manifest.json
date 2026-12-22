@@ -285,6 +285,15 @@
       "requires": [
         "bec36bbc-1774-44cb-a7c5-03f4a00e801c"
       ]
+    },
+    {
+      "id": "4c87cff6-1fca-4048-b874-6efc0a86d7a5",
+      "script": "changes/0032_zone_rent.sql",
+      "idempotent": false,
+      "requires": [
+        "bec36bbc-1774-44cb-a7c5-03f4a00e801c",
+        "52795d47-a25e-418f-a618-fb89300aab01"
+      ]
     }
   ]
 }

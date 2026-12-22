@@ -1,6 +1,7 @@
 ﻿using System.IO;
 using FSO.LotView.Model;
 using FSO.SimAntics.Engine;
+using FSO.SimAntics.Model.TSOPlatform;
 
 namespace FSO.SimAntics.NetPlay.Model.Commands
 {
@@ -25,6 +26,11 @@ namespace FSO.SimAntics.NetPlay.Model.Commands
             callee.PushUserInteraction(Interaction, caller, vm.Context, false, new short[] { Param0, 0, 0, 0 });
 
             return true;
+        }
+
+        public override bool Verify(VM vm, VMAvatar caller)
+        {
+            return caller == null || VMTSOZones.Allows(vm, caller.PersistID, new LotTilePos(x, y, level), VMTSOZonePermissions.Walk);
         }
 
         #region VMSerializable Members

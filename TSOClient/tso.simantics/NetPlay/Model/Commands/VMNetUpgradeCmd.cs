@@ -56,6 +56,7 @@ namespace FSO.SimAntics.NetPlay.Model.Commands
             var obj = vm.GetObjectByPersist(ObjectPID);
             var currentLevel = (obj.PlatformState as VMTSOObjectState)?.UpgradeLevel ?? 0;
             if (obj == null || obj is VMAvatar || TargetUpgradeLevel <= currentLevel) return false;
+            if (caller != null && !VMTSOZones.AllowsRemoval(vm, caller.PersistID, obj)) return false;
             var price = Content.Content.Get().Upgrades.GetUpgradePrice(
                 obj.Object.Resource.Iff.Filename,
                 (obj.MasterDefinition ?? obj.Object.OBJ).GUID,

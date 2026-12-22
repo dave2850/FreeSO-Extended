@@ -764,6 +764,8 @@ namespace FSO.Server.Servers.Lot.Domain
                     if (roomie.permissions_level > 1)
                         Lot.TSOState.OwnerID = roomie.avatar_id;
                 }
+                //roommates may have left while the lot was closed
+                Lot.TSOState.Zones.PruneTenants(Lot.TSOState.Roommates, Lot.TSOState.OwnerID);
             }
 
             Lot.TSOState.ActivateValidator(Lot);
