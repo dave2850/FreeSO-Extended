@@ -77,7 +77,7 @@ namespace FSO.Client.UI.Screens
             this.Add(LoginProgress);
 
             /** Login dialog **/
-            LoginDialog = new UILoginDialog(Login);
+            LoginDialog = new UILoginDialog(Login, ShowRegister);
             LoginDialog.Opacity = 0.9f;
             //Center
             LoginDialog.X = (ScreenWidth - LoginDialog.Width) / 2;
@@ -261,6 +261,25 @@ namespace FSO.Client.UI.Screens
                 Version = "2.5",
                 ClientID = GetUID()
             });
+        }
+
+        /// <summary>
+        /// Called by register button click in UILoginDialog
+        /// </summary>
+        public void ShowRegister()
+        {
+            UIScreen.GlobalShowDialog(new UIRegisterDialog(username =>
+            {
+                //return to the login dialog, ready to log in if an account was created
+                if (username != null)
+                {
+                    LoginDialog.Username = username;
+                    LoginDialog.ClearPassword();
+                }
+                if (FSOEnvironment.SoftwareKeyboard) return;
+                if (LoginDialog.Username.Length == 0) LoginDialog.FocusUsername();
+                else LoginDialog.FocusPassword();
+            }), true);
         }
 
         private string GetUID()
